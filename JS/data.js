@@ -1,141 +1,82 @@
-$(document).ready(
-    $.ajax({
-        url:'https://apipetshop.herokuapp.com/api/articulos',
-        success: function(info) {
-            var data = info.response;
-            miPrograma(data)
-        }
-            
-    })
-)
+document.addEventListener('DOMContentLoaded', async function () {
+    if (window.M) M.AutoInit()
 
-// Activador Materialize //
-document.addEventListener('DOMContentLoaded', function() {
-    M.AutoInit();
-});
+    const gondola = document.querySelector('#gondolaJugueteria, #gondolaFarmacia')
+    if (!gondola) return
 
-// Mi Programa JS
-function miPrograma (data) {
-    
-    const juguetes = []
-    console.log("miPrograma -> juguetes", juguetes)
-    const medicamentos = []
+    const tipo = gondola.id === 'gondolaJugueteria' ? 'Juguete' : 'Medicamento'
+    const estado = document.createElement('p')
+    estado.setAttribute('role', 'status')
+    estado.textContent = 'Cargando productos…'
+    gondola.append(estado)
 
-    data.map( articulo => {
-        if(articulo.tipo == "Juguete") {
-            juguetes.push(articulo)
-        }
-        else {
-            medicamentos.push(articulo)
-        }
-    })
-
-
-    const colCLass = 'col'
-    const s3 = 's3'
-    const cardClass = 'card'
-    const cardImgClass = 'card-image'
-    const cardContentClass = 'card-content'
-    const cardTitleClass = 'card-title'
-    const blackText = 'black-text'
-    const botonFloating = 'btn-floating'
-    const halfway = 'halfway-fab'
-    const red = 'red'
-    const materialIconst = 'material-icons'
-    const right = 'right'
-    const cardReveal = 'card-reveal'
-    const activador = 'activator'
-    const waveEffect = 'waves-effect'
-    const waveBlock = 'waves-block'
-    const waveLight = 'waves-light'
-    const medium = 'medium'
-    const textoRojo = 'red-text'
-
-    function creadorGondolas (productosVenta, gondola) {
-        productosVenta.map (articulo => {
-            // Card //
-            let col = document.createElement('div')
-            col.classList.add(colCLass ,s3 ,medium)
-            let card = document.createElement('div')
-            card.classList.add(cardClass)
-            // Card Img // 
-            let cardImg = document.createElement('div')
-            cardImg.classList.add(cardImgClass)
-            let img = document.createElement('img')
-            img.src= articulo.imagen
-                // Boton Compra //
-                let botonCompra = document.createElement('a')
-                botonCompra.classList.add(botonFloating ,halfway ,red ,waveEffect ,waveLight ,waveBlock)
-                let elementoI = document.createElement('i')
-                elementoI.classList.add(materialIconst)
-                elementoI.innerText = 'shopping_cart'
-            // Card Content //
-            let cardContent = document.createElement('div')
-            cardContent.classList.add(cardContentClass ,blackText)
-                // Título //
-                let titulo = document.createElement('span')
-                titulo.classList.add(cardTitleClass ,activador)
-                titulo.innerText = articulo.nombre
-            // Boton más info //
-            let masInfo = document.createElement ('div')
-            masInfo.classList.add(cardReveal)
-            let descripcion = document.createElement('span')
-            descripcion.classList.add(blackText ,cardTitleClass)
-            descripcion.innerText = articulo.descripcion
-            let close = document.createElement('i')
-                close.classList.add(materialIconst ,right)
-                close.innerText = 'close'
-            // Precio //
-            let precio = document.createElement('p')
-            precio.innerText= 'Precio:'+ ' ' + '$'+ `${articulo.precio}`
-            // Stock //
-            let stock = document.createElement('p')
-            stock.innerText = 'Stock:' + ' ' + `${articulo.stock}`
-            if(articulo.stock <= 5) {
-                stock.classList.add(textoRojo)
-            }
-
-            
-            
-            card.appendChild(cardImg)
-            cardImg.appendChild(img)
-            cardImg.appendChild(botonCompra)
-            botonCompra.appendChild(elementoI)
-            card.appendChild(cardContent)
-            cardContent.appendChild(titulo)
-            cardContent.appendChild(precio)
-            cardContent.appendChild(stock)
-            card.appendChild(masInfo)
-            masInfo.appendChild(descripcion)
-            descripcion.appendChild(close)
-            col.appendChild(card)
-            gondola.appendChild(col)
-        })
+    let productos
+    try {
+        const respuesta = await fetch('./JS/objeto.json')
+        if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`)
+        const { response } = await respuesta.json()
+        if (!Array.isArray(response)) throw new Error('Catálogo inválido')
+        productos = response.filter(articulo => articulo.tipo === tipo)
+        if (!productos.every(productoValido)) throw new Error('Producto incompleto')
+    } catch {
+        estado.textContent = 'No pudimos cargar el catálogo. Recargá la página para volver a intentarlo.'
+        return
     }
 
-
-    const gondolaJuguetes = document.querySelector('#gondolaJugueteria')
-    const gondolaMedicamentos = document.querySelector('#gondolaFarmacia')
-
-     if(gondolaJuguetes != null){
-        creadorGondolas(juguetes, gondolaJuguetes)   
-    }   else if (gondolaMedicamentos != null) {
-        creadorGondolas(medicamentos, gondolaMedicamentos)
-    }   else {
-        return;
+    if (!productos.length) {
+        estado.textContent = 'No hay productos en esta categoría.'
+        return
     }
+    estado.remove()
+    productos.forEach(articulo => gondola.append(crearTarjeta(articulo)))
+})
 
-    // Sweet Alert //
-    
-    
+function productoValido({ nombre, descripcion, precio, stock }) {
+    return typeof nombre === 'string' && nombre.trim() &&
+        typeof descripcion === 'string' && descripcion.trim() &&
+        Number.isFinite(precio) && Number.isInteger(stock)
+}
+
+function crearTarjeta(articulo) {
+    const tarjeta = document.createElement('article')
+    tarjeta.className = 'card'
+    const imagen = document.createElement('div')
+    imagen.className = 'card-image'
+    const img = document.createElement('img')
+    // Las fotos del catálogo original dependían de servidores externos.
+    const esJuguete = articulo.tipo === 'Juguete'
+    img.alt = esJuguete ? 'Juguetería: cachorro jugando' : 'Farmacia: perro y gato con estetoscopio'
+    img.addEventListener('error', () => imagen.remove())
+    img.src = esJuguete ? './assets/HappyPets/JuguetePerrito.webp' : './assets/AnimalCare/CuidadoAnimal.png'
+    imagen.append(img)
+
+    const contenido = document.createElement('div')
+    contenido.className = 'card-content'
+    const titulo = document.createElement('h2')
+    titulo.className = 'card-title'
+    titulo.textContent = articulo.nombre
+    const precio = document.createElement('p')
+    precio.textContent = `Precio: $${articulo.precio}`
+    const stock = document.createElement('p')
+    stock.textContent = `Stock: ${articulo.stock}`
+    if (articulo.stock <= 5) stock.className = 'stock-bajo'
+
+    const detalle = document.createElement('details')
+    const resumen = document.createElement('summary')
+    resumen.textContent = 'Descripción'
+    const descripcion = document.createElement('p')
+    descripcion.textContent = articulo.descripcion
+    detalle.append(resumen, descripcion)
+    contenido.append(titulo, precio, stock, detalle)
+    tarjeta.append(imagen, contenido)
+    return tarjeta
 }
 
 function validation() {
-    swal({
-        title: "Formulario enviado con éxito",
-        text: "Nos comunicaremos a la brevedad",
-        icon: "success",
-    });
+    const text = 'Este formulario es una demostración. No se envió ningún mensaje.'
+    if (typeof swal === 'function') {
+        swal({ title: 'Contacto de prueba', text, icon: 'info' })
+    } else {
+        window.alert(text)
+    }
 }
-
-// boton.addEventListener( () => )

@@ -1,7 +1,7 @@
 
 /** Manejo de Materialize **/
 html {
-    font-family: Karla', sans-serif;
+    font-family: 'Karla', sans-serif;
 }
 
 .circle {
@@ -33,12 +33,6 @@ span.black-text {
     line-height: 1;
 }
 
-span.activator {
-    font-weight: 300 !important;
-    font-size: 3vh !important;
-    line-height: 1 !important;
-}
-
 p.flow-text {
     font-weight: 500;
     line-height: 1.2;
@@ -54,6 +48,9 @@ p {
 
 .card {
     border-radius: 20px;
+}
+
+.row .card {
     min-height: 60vh!important;
 }
 
@@ -67,6 +64,89 @@ p {
 
 img {
     border-radius: 20px !important;
+}
+
+.parallax-container {
+    overflow: hidden;
+}
+
+.categorias {
+    display: flex;
+    justify-content: center;
+    background: #c62828;
+}
+
+.categorias a {
+    padding: 0 1rem;
+    line-height: 3rem;
+    align-self: center;
+    color: white;
+    text-decoration: underline;
+}
+
+.gondola {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+    padding: 1rem;
+    background: #6a1b9a;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.gondola > [role="status"] {
+    grid-column: 1 / -1;
+    color: white;
+}
+
+.gondola .card {
+    margin: 0;
+    color-scheme: light dark;
+    color: CanvasText;
+    background: Canvas;
+}
+
+.gondola .card-image img {
+    display: block;
+    width: 100%;
+    height: 10rem;
+    object-fit: cover;
+}
+
+#gondolaFarmacia .card-image img {
+    object-fit: contain;
+    background: white;
+}
+
+.gondola .card-content {
+    padding: 1rem;
+}
+
+.gondola .card-content .card-title {
+    margin: 0 0 .75rem;
+    font-size: 1.25rem;
+    line-height: 1.3;
+}
+
+.gondola p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.gondola .stock-bajo, .gondola summary {
+    color: light-dark(#b71c1c, #ffb4b4);
+    font-weight: bold;
+}
+
+.gondola summary {
+    min-height: 44px;
+    line-height: 2.8;
+    cursor: pointer;
+}
+
+.gondola details p {
+    text-align: left;
 }
 
 span.white {
